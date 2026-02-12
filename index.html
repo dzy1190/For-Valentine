@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>💖 Valentine Camera Roll 💖</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background: #764ba2;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Animated background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.3;
+            /* GANTI 'background.gif' DENGAN PATH FILE GIF BACKGROUND KAMU */
+            background: url('background.gif') center/cover;
+            pointer-events: none;
+        }
+        
+        /* Overlay gradient */
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgb(255, 255, 255) 0%, rgb(234, 139, 225) 100%);
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        /* Floating hearts background */
+        .hearts-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .pixel-heart {
+            position: absolute;
+            animation: float 6s infinite ease-in-out;
+            opacity: 0.5;
+            width: 40px;
+            height: 40px;
+        }
+        
+        .pixel-heart img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 0 10px rgba(255, 107, 157, 0.5));
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(15deg); }
+        }
+        
+        /* Music controls */
+        .music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            border: none;
+            background: transparent;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 0;
+        }
+        
+        .music-control:hover {
+            transform: scale(1.1);
+        }
+        
+        .music-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            position: absolute;
+            filter: drop-shadow(0 4px 15px rgba(0, 0, 0, 0.3));
+        }
+        
+        .music-icon {
+            width: 35px;
+            height: 35px;
+            position: relative;
+            z-index: 1;
+            filter: brightness(0) invert(1);
+        }
+        
+        .music-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        /* Main container */
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+        
+        .title {
+            color: #ffd93d;
+            font-size: clamp(12px, 4vw, 24px);
+            text-shadow: 3px 3px 0px #ff6b9d,
+                         6px 6px 0px rgba(0, 0, 0, 0.3);
+            margin-top: 10px;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+            text-align: center;
+            padding: 0 20px;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .title-icon {
+            width: 60px;
+            height: 60px;
+            animation: heartbeat 1.5s infinite;
+            filter: drop-shadow(0 0 15px rgba(255, 107, 157, 0.8));
+            flex-shrink: 0;
+        }
+        
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.15); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        /* Camera Roll Container */
+        .camera-roll-container {
+            position: relative;
+            width: 90%;
+            max-width: 600px;
+            height: 400px;
+            perspective: 1000px;
+        }
+        
+        /* Film roll base */
+        .film-roll {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Film strip background */
+        .film-strip {
+            position: relative;
+            width: 130px;
+            height: 300px;
+            background: #2d3436;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5),
+                        inset 0 0 20px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            cursor: grab;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .film-strip:active {
+            cursor: grabbing;
+        }
+        
+        /* Film perforations */
+        .perforations {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .perf-left, .perf-right {
+            position: absolute;
+            top: 0;
+            width: 15px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            padding: 10px 0;
+        }
+        
+        .perf-left { left: 5px; }
+        .perf-right { right: 5px; }
+        
+        .perf-hole {
+            width: 8px;
+            height: 8px;
+            background: #636e72;
+            border-radius: 2px;
+            margin: 3px auto;
+        }
+        
+        /* Photos container */
+        .photos-container {
+            position: absolute;
+            width: 80px;
+            height: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 20px 0;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .photo-frame {
+            width: 80px;
+            height: 90px;
+            background: #fff;
+            border: 3px solid #dfe6e9;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            flex-shrink: 0;
+            position: relative;
+        }
+        
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .photo-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            font-size: 24px;
+        }
+        
+        .delete-btn {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: #ff6b9d;
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        
+        .photo-frame:hover .delete-btn {
+            display: flex;
+        }
+        
+        /* Instructions */
+        .instructions {
+            margin-top: 30px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #ffd93d;
+            font-size: clamp(8px, 2vw, 12px);
+            padding: 10px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border: 3px solid #ffd93d;
+            max-width: 90%;
+            line-height: 1.8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .instruction-text {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .instruction-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .camera-icon {
+            width: 35px;
+            height: 35px;
+            animation: swing 2s infinite;
+            filter: drop-shadow(0 0 10px rgba(255, 217, 61, 0.6));
+            display: inline-block;
+            vertical-align: middle;
+        }
+        
+        @keyframes swing {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+        
+        .drag-indicator {
+            font-size: 30px;
+            animation: dragHint 1.5s infinite;
+            margin-top: 10px;
+        }
+        
+        @keyframes dragHint {
+            0%, 100% { transform: translateX(0); opacity: 1; }
+            50% { transform: translateX(-15px); opacity: 0.5; }
+        }
+        
+        /* Upload button */
+        .upload-container {
+            position: fixed;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+        }
+        
+        .upload-btn {
+            background: #ff6b9d;
+            color: #fff;
+            border: 4px solid #fff;
+            padding: 12px 25px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: clamp(8px, 2vw, 12px);
+            cursor: pointer;
+            border-radius: 10px;
+            box-shadow: 0 6px 0px #c0485d,
+                        0 8px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s;
+        }
+        
+        .upload-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0px #c0485d,
+                        0 12px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .upload-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 4px 0px #c0485d,
+                        0 6px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        #fileInput {
+            display: none;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            border: 8px solid #ffd93d;
+            border-radius: 10px;
+            animation: zoomIn 0.3s;
+        }
+        
+        @keyframes zoomIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #ffd93d;
+            font-size: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+        }
+        
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            .camera-roll-container {
+                height: 350px;
+            }
+            
+            .film-strip {
+                width: 100px;
+                height: 300px;
+            }
+            
+            .photos-container {
+                width: 70px;
+            }
+            
+            .photo-frame {
+                width: 70px;
+                height: 80px;
+            }
+            
+            .title {
+                font-size: 14px;
+            }
+            
+            .upload-btn {
+                padding: 10px 20px;
+                font-size: 10px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .film-strip {
+                width: 90px;
+                height: 280px;
+            }
+            
+            .photos-container {
+                width: 60px;
+            }
+            
+            .photo-frame {
+                width: 60px;
+                height: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="animated-bg"></div>
+    <div class="bg-overlay"></div>
+    <!-- Floating hearts background -->
+    <div class="hearts-bg" id="heartsContainer"></div>
+    <!-- Background music -->
+    <!-- GANTI 'music.mp3' DENGAN PATH FILE MUSIK KAMU -->
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+    
+    <div class="container">
+        <h1 class="title">
+            <!-- GANTI 'love-icon.png' DENGAN PATH FILE GAMBAR LOVE KAMU -->
+            <img src="love-icon.png" alt="Love" class="title-icon">
+            <span>VALENTINE<br>CAMERA ROLL</span>
+            <img src="love-icon.png" alt="Love" class="title-icon">
+        </h1>
+        
+        <div class="camera-roll-container">
+            <div class="film-roll">
+                <div class="film-strip" id="filmStrip">
+                    <!-- Perforations -->
+                    <div class="perforations">
+                        <div class="perf-left">
+                            <div class="perf-hole"></div>
+                            <div class="perf-hole"></div>
+                            <div class="perf-hole"></div>
+                            <div class="perf-hole"></div>
+                            <div class="perf-hole"></div>
+                            <div class="perf-hole"></div>
+                            <div class="perf-hole"></div>
+                            <div class="perf-hole"></div>
+                        </div>
+                        <div class="perf-right">
+                            <div class="perf-hole"></div>
+                            <div class="perf-hole"></div>
+                            <div class="perf-hole"></div>
+                            <div class="perf-hole"></div>
+                            <div class="perf-hole"></div>
+                            <div class="perf-hole"></div>
+                            <div class="perf-hole"></div>
+                            <div class="perf-hole"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Photos container -->
+                    <div class="photos-container" id="photosContainer">
+                        <!-- Photos will be added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <div class="instruction-text">
+                <div>GESER FILM</div>
+                <div>KE KIRI/ATAS</div>
+                <div class="instruction-line">
+                    <span>UNTUK LIHAT FOTO!</span>
+                    <!-- GANTI 'camera-icon.png' DENGAN PATH FILE GAMBAR KAMERA KAMU -->
+                    <img src="camera-icon.png" alt="Camera" class="camera-icon">
+                </div>
+            </div>
+            <div class="drag-indicator">⬅ ⬆</div>
+        </div>
+    </div>
+    
+    <!-- Upload button -->
+    <div class="upload-container">
+        <input type="file" id="fileInput" accept="image/*" multiple>
+        <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+            + TAMBAH FOTO
+        </button>
+    </div>
+    
+    <!-- Modal -->
+    <div class="modal" id="modal" onclick="closeModal()">
+        <span class="modal-close">&times;</span>
+        <img class="modal-content" id="modalImg">
+    </div>
+    
+    <script>
+        // Music functionality
+        const bgMusic = document.getElementById('bgMusic');
+        const musicToggle = document.getElementById('musicToggle');
+        const speakerIcon = document.getElementById('speakerIcon');
+        let isPlaying = false;
+        
+        function toggleMusic() {
+            if (isPlaying) {
+                bgMusic.pause();
+                speakerIcon.src = 'speaker-off.png'; // Ganti ke icon mute
+                isPlaying = false;
+            } else {
+                bgMusic.play().catch(e => console.log('Audio play failed:', e));
+                speakerIcon.src = 'speaker-on.png'; // Ganti ke icon speaker
+                isPlaying = true;
+            }
+        }
+        
+        // Auto play music on first interaction
+        document.addEventListener('click', function autoPlay() {
+            if (!isPlaying) {
+                bgMusic.play().catch(e => console.log('Audio play failed:', e));
+                speakerIcon.src = 'speaker-on.png';
+                isPlaying = true;
+            }
+            document.removeEventListener('click', autoPlay);
+        }, { once: true });
+        
+        // Generate floating hearts with LOCAL IMAGES (background decoration)
+        // GANTI DENGAN PATH FILE GAMBAR HEART KAMU
+        function createHearts() {
+            const container = document.getElementById('heartsContainer');
+            const heartImages = [
+                'heart-bg-1.png',  // <-- GANTI dengan file heart kamu
+                'heart-bg-2.png',  // <-- GANTI dengan file heart kamu
+                'heart-bg-3.png',  // <-- GANTI dengan file heart kamu
+                'heart-bg-4.png',  // <-- GANTI dengan file heart kamu
+                'heart-bg-5.png'   // <-- GANTI dengan file heart kamu (bisa sama semua juga)
+            ];
+            
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'pixel-heart';
+                const img = document.createElement('img');
+                img.src = heartImages[Math.floor(Math.random() * heartImages.length)];
+                img.alt = 'heart';
+                heart.appendChild(img);
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.top = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 6 + 's';
+                const size = Math.random() * 30 + 40;
+                heart.style.width = size + 'px';
+                heart.style.height = size + 'px';
+                container.appendChild(heart);
+            }
+        }
+        
+        createHearts();
+        
+        // LocalStorage functions
+        function savePhotos() {
+            const photos = [];
+            document.querySelectorAll('.photo-frame img').forEach(img => {
+                photos.push(img.src);
+            });
+            localStorage.setItem('valentinePhotos', JSON.stringify(photos));
+        }
+        
+        function loadPhotos() {
+            const saved = localStorage.getItem('valentinePhotos');
+            if (saved) {
+                const photos = JSON.parse(saved);
+                photos.forEach(src => addPhotoToRoll(src));
+            }
+            
+            // Add placeholder if no photos
+            if (document.querySelectorAll('.photo-frame').length === 0) {
+                addPlaceholderPhotos();
+            }
+        }
+        
+        function addPlaceholderPhotos() {
+            const emojis = ['💕', '💖', '💗', '🌹', '✨'];
+            const gradients = [
+                'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+                'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+                'linear-gradient(135deg, #30cfd0 0%, #330867 100%)',
+                'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)'
+            ];
+            
+            for (let i = 0; i < 5; i++) {
+                const frame = document.createElement('div');
+                frame.className = 'photo-frame';
+                frame.innerHTML = `
+                    <div class="photo-placeholder" style="background: ${gradients[i]}">
+                        ${emojis[i]}
+                    </div>
+                `;
+                frame.onclick = () => {
+                    // Show instruction instead of opening modal for placeholders
+                    alert('Upload foto untuk mengganti placeholder ini! 📸');
+                };
+                document.getElementById('photosContainer').appendChild(frame);
+            }
+        }
+        
+        function addPhotoToRoll(src) {
+            const frame = document.createElement('div');
+            frame.className = 'photo-frame';
+            frame.innerHTML = `
+                <img src="${src}" alt="Photo">
+                <button class="delete-btn" onclick="deletePhoto(event, this)">×</button>
+            `;
+            
+            frame.querySelector('img').onclick = (e) => {
+                e.stopPropagation();
+                openModal(src);
+            };
+            
+            document.getElementById('photosContainer').appendChild(frame);
+        }
+        
+        function deletePhoto(event, btn) {
+            event.stopPropagation();
+            if (confirm('Hapus foto ini?')) {
+                btn.parentElement.remove();
+                savePhotos();
+            }
+        }
+        
+        // File upload
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const files = e.target.files;
+            
+            // Remove placeholders when adding first real photo
+            const hasPlaceholders = document.querySelector('.photo-placeholder');
+            if (hasPlaceholders) {
+                document.getElementById('photosContainer').innerHTML = '';
+            }
+            
+            Array.from(files).forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        addPhotoToRoll(e.target.result);
+                        savePhotos();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            this.value = ''; // Reset input
+        });
+        
+        // Drag functionality for film roll
+        let startY = 0;
+        let currentY = 0;
+        let isDragging = false;
+        let currentOffset = 0;
+        
+        const filmStrip = document.getElementById('filmStrip');
+        const photosContainer = document.getElementById('photosContainer');
+        
+        function handleStart(e) {
+            isDragging = true;
+            startY = e.type.includes('mouse') ? e.pageY : e.touches[0].pageY;
+        }
+        
+        function handleMove(e) {
+            if (!isDragging) return;
+            
+            e.preventDefault();
+            currentY = e.type.includes('mouse') ? e.pageY : e.touches[0].pageY;
+            const diff = currentY - startY;
+            
+            // Update photo position
+            const newOffset = currentOffset + diff;
+            const maxOffset = 50; // Don't scroll too far
+            const minOffset = -(photosContainer.scrollHeight - filmStrip.offsetHeight + 50);
+            
+            const clampedOffset = Math.max(minOffset, Math.min(maxOffset, newOffset));
+            photosContainer.style.transform = `translateX(-50%) translateY(${clampedOffset}px)`;
+        }
+        
+        function handleEnd(e) {
+            if (!isDragging) return;
+            
+            isDragging = false;
+            const diff = currentY - startY;
+            currentOffset += diff;
+            
+            // Clamp the offset
+            const maxOffset = 50;
+            const minOffset = -(photosContainer.scrollHeight - filmStrip.offsetHeight + 50);
+            currentOffset = Math.max(minOffset, Math.min(maxOffset, currentOffset));
+        }
+        
+        // Mouse events
+        filmStrip.addEventListener('mousedown', handleStart);
+        document.addEventListener('mousemove', handleMove);
+        document.addEventListener('mouseup', handleEnd);
+        
+        // Touch events
+        filmStrip.addEventListener('touchstart', handleStart, { passive: true });
+        document.addEventListener('touchmove', handleMove, { passive: false });
+        document.addEventListener('touchend', handleEnd);
+        
+        // Modal functions
+        function openModal(src) {
+            const modal = document.getElementById('modal');
+            const modalImg = document.getElementById('modalImg');
+            modal.classList.add('active');
+            modalImg.src = src;
+        }
+        
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+        
+        // Close modal with Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+        
+        // Load photos on start
+        loadPhotos();
+    </script>
+</body>
+</html>
